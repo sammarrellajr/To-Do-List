@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>My Lists</title>
+<style>
+  :root{
+    --bg:#0f172a;
+    --bg-grad-1:#0f172a;
+    --bg-grad-2:#1e293b;
+    --surface:rgba(255,255,255,0.04);
+    --surface-solid:#1e293b;
+    --card:#1e293b;
+    --line:rgba(255,255,255,0.08);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --accent:#6366f1;
+    --accent-2:#8b5cf6;
+    --green:#22c55e;
+    --red:#ef4444;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,var(--bg-grad-1),var(--bg-grad-2));
+    background-attachment:fixed;
+    color:var(--text);
+    min-height:100vh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+  header{margin-bottom:18px;}
+  h1{font-size:26px;font-weight:700;margin:0 0 2px;letter-spacing:-0.5px;}
+  .sub{color:var(--muted);font-size:14px;margin:0;}
+
+  /* Tabs */
+  .tabs{
+    display:flex;gap:5px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:5px;margin:18px 0 22px;
+  }
+  .tab{
+    flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+    border:none;background:transparent;color:var(--muted);
+    font-size:14px;font-weight:600;padding:11px 8px;border-radius:10px;cursor:pointer;
+    text-align:center;transition:background .18s ease,color .18s ease;
+  }
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.4);}
+  @media (max-width:480px){
+    .tabs{gap:3px;padding:4px;}
+    .tab{font-size:12px;padding:10px 2px;}
+  }
+
+  /* Add row */
+  .add{display:flex;gap:10px;margin-bottom:18px;}
+  .add input{
+    flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);
+    font-size:16px;padding:14px 16px;border-radius:14px;outline:none;transition:border .18s;
+  }
+  .add input:focus{border-color:var(--accent);}
+  .add input::placeholder{color:var(--muted);}
+  .add button{
+    border:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+    font-size:22px;font-weight:600;width:52px;border-radius:14px;cursor:pointer;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;transition:transform .1s;
+  }
+  .add button:active{transform:scale(.93);}
+
+  /* List */
+  ul{list-style:none;margin:0;padding:0;}
+  .item{
+    display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px 14px 14px 16px;margin-bottom:10px;position:relative;
+    animation:pop .22s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .item .label{flex:1;font-size:16px;line-height:1.3;word-break:break-word;}
+  .item.done .label{color:var(--muted);text-decoration:line-through;}
+
+  .checkbtn{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);
+    background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:transparent;transition:all .15s;
+  }
+  .checkbtn:hover{border-color:var(--accent);}
+  .checkbtn svg{width:16px;height:16px;}
+
+  /* Confirm popover */
+  .confirm{
+    display:flex;gap:8px;background:var(--surface-solid);border:1px solid var(--line);
+    border-radius:12px;padding:6px;box-shadow:var(--shadow);
+    animation:pop .15s ease;
+  }
+  .confirm button{
+    width:40px;height:40px;border-radius:9px;border:none;cursor:pointer;display:flex;
+    align-items:center;justify-content:center;color:#fff;transition:transform .1s,filter .1s;
+  }
+  .confirm button:active{transform:scale(.9);}
+  .confirm .ok{background:var(--green);}
+  .confirm .del{background:var(--red);}
+  .confirm button svg{width:20px;height:20px;}
+
+  /* Completed section */
+  .completed-head{
+    display:flex;align-items:center;gap:8px;margin:26px 0 10px;cursor:pointer;color:var(--muted);
+    font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;user-select:none;
+  }
+  .completed-head .chev{transition:transform .2s;}
+  .completed-head.open .chev{transform:rotate(90deg);}
+  .completed-head .count{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;
+  }
+  .clearall{margin-left:auto;color:var(--muted);font-size:12px;text-transform:none;letter-spacing:0;
+    background:none;border:none;cursor:pointer;text-decoration:underline;}
+  .completed-list .item{background:transparent;border-style:dashed;opacity:.75;}
+  .completed-list.hidden{display:none;}
+
+  .empty{color:var(--muted);font-size:15px;text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:14px;}
+
+  /* Lock screen */
+  .lock{
+    position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,var(--bg-grad-1),var(--bg-grad-2));
+    padding:24px;
+  }
+  .lock.hidden{display:none;}
+  .lock-card{width:100%;max-width:340px;text-align:center;}
+  .lock-card .icon{font-size:44px;margin-bottom:8px;}
+  .lock-card h2{margin:0 0 4px;font-size:22px;letter-spacing:-.4px;}
+  .lock-card p{margin:0 0 22px;color:var(--muted);font-size:14px;}
+  .lock-card input{
+    width:100%;text-align:center;font-size:24px;letter-spacing:.5em;
+    background:var(--card);border:1px solid var(--line);color:var(--text);
+    padding:16px;border-radius:14px;outline:none;transition:border .18s;
+  }
+  .lock-card input:focus{border-color:var(--accent);}
+  .lock-card input.err{border-color:var(--red);animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+  .lock-card button{
+    width:100%;margin-top:14px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;font-size:16px;font-weight:600;padding:15px;border-radius:14px;cursor:pointer;
+  }
+  .lock-card button:active{transform:scale(.98);}
+  .lock-err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <div class="icon">🔒</div>
+    <h2>My Lists</h2>
+    <p>Enter your passcode to continue</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="lockInput" type="password" inputmode="numeric" enterkeyhint="go"
+             autocomplete="off" aria-label="Passcode" placeholder="••••">
+      <div class="lock-err" id="lockErr"></div>
+      <button type="submit">Unlock</button>
+    </form>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1 id="title">My Lists</h1>
+    <p class="sub">Tap to add. Tap the circle to finish or delete.</p>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <input id="addInput" type="text" placeholder="Add an item…" enterkeyhint="done">
+    <button type="submit" aria-label="Add">+</button>
+  </form>
+
+  <ul id="activeList"></ul>
+  <div id="activeEmpty" class="empty" style="display:none;">Nothing here yet. Add your first item above.</div>
+
+  <div class="completed-head" id="completedHead">
+    <span class="chev">▶</span> Completed <span class="count" id="completedCount">0</span>
+    <button class="clearall" id="clearAll" type="button">Clear all</button>
+  </div>
+  <ul class="completed-list hidden" id="completedList"></ul>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Passcode lock ----------
+     Soft lock for a public page. To CHANGE the passcode:
+     run this in any browser console to get the new code's hash:
+       (function h(s){let x=5381;for(let i=0;i<s.length;i++){x=((x*33)^s.charCodeAt(i))>>>0;}return x;})("YOURCODE")
+     then replace PASS_HASH below with that number. */
+  var PASS_HASH = 2085888138;     // hash of "1853"
+  var UNLOCK_KEY = "mylists.unlocked";
+  var lock = document.getElementById("lock");
+  var lockForm = document.getElementById("lockForm");
+  var lockInput = document.getElementById("lockInput");
+  var lockErr = document.getElementById("lockErr");
+
+  function hash(s){ var x=5381; for(var i=0;i<s.length;i++){ x=((x*33)^s.charCodeAt(i))>>>0; } return x; }
+
+  var unlocked = false;
+  try{ unlocked = localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){}
+
+  if(unlocked){
+    lock.classList.add("hidden");
+  } else {
+    setTimeout(function(){ lockInput.focus(); }, 100);
+  }
+
+  lockForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(hash(lockInput.value) === PASS_HASH){
+      try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+      lock.classList.add("hidden");
+      lockErr.textContent = "";
+    } else {
+      lockInput.classList.add("err");
+      lockErr.textContent = "Incorrect passcode";
+      lockInput.value = "";
+      setTimeout(function(){ lockInput.classList.remove("err"); }, 350);
+    }
+  });
+
+  var SECTIONS = [
+    {id:"todo",       label:"To Do"},
+    {id:"grocery",    label:"Grocery"},
+    {id:"online",     label:"Online"},
+    {id:"projects",   label:"Projects"},
+    {id:"work",       label:"Work"}
+  ];
+  var STORE_KEY = "mylists.v1";
+  var UISTATE_KEY = "mylists.ui";
+
+  // ---- icons ----
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+  // ---- state ----
+  var data = load();
+  var current = SECTIONS[0].id;
+  var openConfirmId = null;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){ return JSON.parse(raw); }
+    }catch(e){}
+    var fresh = {};
+    SECTIONS.forEach(function(s){ fresh[s.id] = []; });
+    return fresh;
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  // ---- elements ----
+  var tabsEl = document.getElementById("tabs");
+  var titleEl = document.getElementById("title");
+  var addForm = document.getElementById("addForm");
+  var addInput = document.getElementById("addInput");
+  var activeList = document.getElementById("activeList");
+  var activeEmpty = document.getElementById("activeEmpty");
+  var completedHead = document.getElementById("completedHead");
+  var completedList = document.getElementById("completedList");
+  var completedCount = document.getElementById("completedCount");
+  var clearAllBtn = document.getElementById("clearAll");
+
+  // ---- tabs ----
+  SECTIONS.forEach(function(s){
+    var b = document.createElement("button");
+    b.className = "tab";
+    b.textContent = s.label;
+    b.dataset.id = s.id;
+    b.addEventListener("click", function(){ setSection(s.id); });
+    tabsEl.appendChild(b);
+  });
+
+  function setSection(id){
+    current = id;
+    openConfirmId = null;
+    Array.prototype.forEach.call(tabsEl.children, function(b){
+      b.classList.toggle("active", b.dataset.id === id);
+    });
+    render();
+    addInput.focus();
+  }
+
+  // ---- add ----
+  addForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var text = addInput.value.trim();
+    if(!text) return;
+    data[current].unshift({ id:uid(), text:text, done:false });
+    addInput.value = "";
+    save(); render();
+  });
+
+  // ---- actions ----
+  function findItem(id){
+    var list = data[current];
+    for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; }
+    return null;
+  }
+  function completeItem(id){
+    var it = findItem(id); if(!it) return;
+    it.done = true; openConfirmId = null; save(); render();
+  }
+  function deleteItem(id){
+    data[current] = data[current].filter(function(x){ return x.id !== id; });
+    openConfirmId = null; save(); render();
+  }
+  function deleteCompleted(id){ deleteItem(id); }
+
+  // ---- render ----
+  function makeItem(it){
+    var li = document.createElement("li");
+    li.className = "item" + (it.done ? " done" : "");
+
+    var label = document.createElement("span");
+    label.className = "label";
+    label.textContent = it.text;
+    li.appendChild(label);
+
+    if(it.done){
+      // completed item: just a delete button
+      var del = document.createElement("button");
+      del.className = "checkbtn";
+      del.style.borderColor = "var(--red)";
+      del.style.color = "var(--red)";
+      del.innerHTML = ICON_TRASH;
+      del.setAttribute("aria-label","Delete forever");
+      del.addEventListener("click", function(){ deleteCompleted(it.id); });
+      li.appendChild(del);
+      return li;
+    }
+
+    if(openConfirmId === it.id){
+      var confirm = document.createElement("div");
+      confirm.className = "confirm";
+      var ok = document.createElement("button");
+      ok.className = "ok"; ok.innerHTML = ICON_CHECK; ok.setAttribute("aria-label","Mark complete");
+      ok.addEventListener("click", function(){ completeItem(it.id); });
+      var del = document.createElement("button");
+      del.className = "del"; del.innerHTML = ICON_TRASH; del.setAttribute("aria-label","Delete forever");
+      del.addEventListener("click", function(){ deleteItem(it.id); });
+      confirm.appendChild(ok); confirm.appendChild(del);
+      li.appendChild(confirm);
+    } else {
+      var chk = document.createElement("button");
+      chk.className = "checkbtn";
+      chk.innerHTML = ICON_CHECK;
+      chk.setAttribute("aria-label","Options");
+      chk.addEventListener("click", function(){
+        openConfirmId = it.id; render();
+      });
+      li.appendChild(chk);
+    }
+    return li;
+  }
+
+  function render(){
+    var sec = SECTIONS.filter(function(s){return s.id===current;})[0];
+    titleEl.textContent = sec.label;
+
+    var list = data[current] || [];
+    var active = list.filter(function(x){ return !x.done; });
+    var done = list.filter(function(x){ return x.done; });
+
+    activeList.innerHTML = "";
+    active.forEach(function(it){ activeList.appendChild(makeItem(it)); });
+    activeEmpty.style.display = active.length ? "none" : "block";
+
+    completedList.innerHTML = "";
+    done.forEach(function(it){ completedList.appendChild(makeItem(it)); });
+    completedCount.textContent = done.length;
+    completedHead.style.display = done.length ? "flex" : "none";
+  }
+
+  // ---- completed toggle ----
+  var completedOpen = false;
+  try{ completedOpen = localStorage.getItem(UISTATE_KEY) === "1"; }catch(e){}
+  function applyCompletedOpen(){
+    completedHead.classList.toggle("open", completedOpen);
+    completedList.classList.toggle("hidden", !completedOpen);
+  }
+  completedHead.addEventListener("click", function(e){
+    if(e.target === clearAllBtn) return;
+    completedOpen = !completedOpen;
+    try{ localStorage.setItem(UISTATE_KEY, completedOpen ? "1":"0"); }catch(e){}
+    applyCompletedOpen();
+  });
+  clearAllBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    data[current] = data[current].filter(function(x){ return !x.done; });
+    save(); render();
+  });
+
+  // dismiss open confirm when tapping elsewhere
+  document.addEventListener("click", function(e){
+    if(openConfirmId && !e.target.closest(".item")){
+      openConfirmId = null; render();
+    }
+  });
+
+  // ---- init ----
+  applyCompletedOpen();
+  setSection(current);
+})();
+</script>
+</body>
+</html>
